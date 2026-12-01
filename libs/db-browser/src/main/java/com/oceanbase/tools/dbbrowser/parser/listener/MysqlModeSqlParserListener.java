@@ -48,8 +48,24 @@ import com.oceanbase.tools.sqlparser.obmysql.OBParser.Alter_tablespace_stmtConte
 import com.oceanbase.tools.sqlparser.obmysql.OBParser.Alter_tenant_stmtContext;
 import com.oceanbase.tools.sqlparser.obmysql.OBParser.Commit_stmtContext;
 import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_database_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_dblink_stmtContext;
 import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_function_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_index_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_mlog_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_mview_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_outline_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_resource_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_restore_point_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_savepoint_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_sequence_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_standby_tenant_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_table_like_stmtContext;
 import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_table_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_tablegroup_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_tablespace_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_tenant_snapshot_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_tenant_stmtContext;
+import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_user_stmtContext;
 import com.oceanbase.tools.sqlparser.obmysql.OBParser.Create_view_stmtContext;
 import com.oceanbase.tools.sqlparser.obmysql.OBParser.Delete_stmtContext;
 import com.oceanbase.tools.sqlparser.obmysql.OBParser.Drop_database_stmtContext;
@@ -426,6 +442,125 @@ public class MysqlModeSqlParserListener extends OBParserBaseListener implements 
         this.sqlType = SqlType.CREATE;
         this.dbObjectType = DBObjectType.FUNCTION;
         this.dbObjectNameList.add(ctx.NAME_OB().getText());
+    }
+
+    /**
+     * 补齐 OB MySQL 文法中此前未处理的 create 语句规则，对象类型映射对齐 {@code OracleModeSqlParserListener} 的同名规则：有专属
+     * DBObjectType 的用专属值 （index/sequence/table_like/user），没有的统一 OTHERS，避免 ALLOW_SQL_TYPES 等类型白名单按
+     * OTHERS 误拦 CREATE 类语句。
+     */
+    @Override
+    public void enterCreate_index_stmt(Create_index_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.INDEX;
+        this.dbObjectNameList.add(ctx.normal_relation_factor().getText());
+    }
+
+    @Override
+    public void enterCreate_sequence_stmt(Create_sequence_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.SEQUENCE;
+        this.dbObjectNameList.add(ctx.relation_factor().getText());
+    }
+
+    @Override
+    public void enterCreate_table_like_stmt(Create_table_like_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.TABLE;
+        // 文法中出现两个 relation_factor（目标表与 LIKE 源表），取第一个作为对象名
+        this.dbObjectNameList.add(ctx.relation_factor(0).getText());
+    }
+
+    @Override
+    public void enterCreate_user_stmt(Create_user_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.USER;
+    }
+
+    @Override
+    public void enterCreate_savepoint_stmt(Create_savepoint_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.var_name().getText());
+    }
+
+    @Override
+    public void enterCreate_restore_point_stmt(Create_restore_point_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.relation_name().getText());
+    }
+
+    @Override
+    public void enterCreate_outline_stmt(Create_outline_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.relation_name().getText());
+    }
+
+    @Override
+    public void enterCreate_tablegroup_stmt(Create_tablegroup_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.relation_name().getText());
+    }
+
+    @Override
+    public void enterCreate_tablespace_stmt(Create_tablespace_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.tablespace().getText());
+    }
+
+    @Override
+    public void enterCreate_tenant_stmt(Create_tenant_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.relation_name().getText());
+    }
+
+    @Override
+    public void enterCreate_standby_tenant_stmt(Create_standby_tenant_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.relation_name().getText());
+    }
+
+    @Override
+    public void enterCreate_tenant_snapshot_stmt(Create_tenant_snapshot_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.snapshot_name().getText());
+    }
+
+    @Override
+    public void enterCreate_dblink_stmt(Create_dblink_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.relation_name().getText());
+    }
+
+    @Override
+    public void enterCreate_mview_stmt(Create_mview_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        // 普通物化视图由 create_view_stmt（含 MATERIALIZED? 分支）识别为 VIEW，
+        // 此处带 refresh 子句的形态保持同一对象类型，避免两种写法类型不一致
+        this.dbObjectType = DBObjectType.VIEW;
+        this.dbObjectNameList.add(ctx.view_name().getText());
+    }
+
+    @Override
+    public void enterCreate_mlog_stmt(Create_mlog_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.relation_factor().getText());
+    }
+
+    @Override
+    public void enterCreate_resource_stmt(Create_resource_stmtContext ctx) {
+        this.sqlType = SqlType.CREATE;
+        this.dbObjectType = DBObjectType.OTHERS;
+        this.dbObjectNameList.add(ctx.relation_name().getText());
     }
 
     @Override

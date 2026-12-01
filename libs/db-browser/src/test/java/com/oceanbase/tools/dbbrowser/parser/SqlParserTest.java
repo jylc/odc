@@ -284,4 +284,129 @@ public class SqlParserTest {
         Assert.assertEquals(SqlType.ROLLBACK, actual.getSqlType());
     }
 
+    @Test
+    public void parseMysql_createIndexStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create index idx_t on t1(c1)");
+        Assert.assertEquals(DBObjectType.INDEX, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+
+        actual = SqlParser.parseMysql("create unique index if not exists idx_t on d1.t1(c1 desc)");
+        Assert.assertEquals(DBObjectType.INDEX, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createSequenceStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create sequence seq1 start with 1 increment by 2");
+        Assert.assertEquals(DBObjectType.SEQUENCE, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createTableLikeStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create table t2 like t1");
+        Assert.assertEquals(DBObjectType.TABLE, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createUserStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create user u1 identified by 'pwd'");
+        Assert.assertEquals(DBObjectType.USER, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createSavepointStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("savepoint sp1");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createRestorePointStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create restore point rp1");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createOutlineStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create outline o1 on select * from t1");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createTablegroupStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create tablegroup tg1");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createTablespaceStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create tablespace ts1");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createTenantStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create tenant t1");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createStandbyTenantStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create standby tenant st1");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createTenantSnapshotStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create snapshot snap1");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createDblinkStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual =
+                SqlParser.parseMysql(
+                        "create database link dbl1 connect to u1@db1 database db1 identified by 'pwd' HOST '127.0.0.1:2881'");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createMviewStmt_getSqlTypeSucceed() {
+        // 普通物化视图走 create_view_stmt 的 MATERIALIZED? 分支，既有行为即为 VIEW
+        ParseSqlResult actual = SqlParser.parseMysql("create materialized view mv1 as select * from t1");
+        Assert.assertEquals(DBObjectType.VIEW, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+
+        // 带 refresh 子句的形态走 create_mview_stmt
+        actual = SqlParser.parseMysql(
+                "create materialized view mv2 refresh fast on demand as select * from t1");
+        Assert.assertEquals(DBObjectType.VIEW, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createMlogStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create materialized view log on t1");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
+    @Test
+    public void parseMysql_createResourceStmt_getSqlTypeSucceed() {
+        ParseSqlResult actual = SqlParser.parseMysql("create resource unit ru1");
+        Assert.assertEquals(DBObjectType.OTHERS, actual.getDbObjectType());
+        Assert.assertEquals(SqlType.CREATE, actual.getSqlType());
+    }
+
 }
